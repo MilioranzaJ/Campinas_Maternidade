@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dados/
+*.parquet
+.ipynb_checkpoints/
+MO810_Campinas_limpo.ipynb
