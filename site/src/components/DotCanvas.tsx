@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { palette, type Palette, type RGB } from "../lib/colors";
-import { HEAD, type Key, type Target } from "../lib/layout";
+import type { Key, Target } from "../lib/layout";
 import type { Dot } from "../lib/types";
 
 interface Props {
@@ -78,10 +78,10 @@ export function DotCanvas({ dots, compute, tooltip, onHeadClick, label }: Props)
     T.heads.forEach((hd) => {
       ctx.globalAlpha = headA.current * (hd.active ? 1 : 0.4);
       hd.lines.forEach((text, k) => {
-        if (k === 0) { ctx.fillStyle = hd.color ? `rgb(${hd.color.join(",")})` : P.ink; ctx.font = `800 13px ${P.display}`; }
-        else if (k === 1) { ctx.fillStyle = P.ink; ctx.font = `600 12px ${P.body}`; }
-        else { ctx.fillStyle = P.muted; ctx.font = `500 12px ${P.body}`; }
-        ctx.fillText(fit(text, hd.w), hd.x, hd.y + 14 + k * 15);
+        if (k === 0) { ctx.fillStyle = hd.color ? `rgb(${hd.color.join(",")})` : P.ink; ctx.font = `700 ${Math.round(13 * T.hs)}px ${P.display}`; }
+        else if (k === 1) { ctx.fillStyle = P.ink; ctx.font = `600 ${Math.round(12 * T.hs)}px ${P.body}`; }
+        else { ctx.fillStyle = P.muted; ctx.font = `500 ${Math.round(12 * T.hs)}px ${P.body}`; }
+        ctx.fillText(fit(text, hd.w), hd.x, hd.y + (14 + k * 15) * T.hs);
       });
     });
     ctx.globalAlpha = 1;
@@ -134,7 +134,7 @@ export function DotCanvas({ dots, compute, tooltip, onHeadClick, label }: Props)
     return { x: (e.clientX - rc.left) * (W / rc.width), y: (e.clientY - rc.top) * (target.current!.height / rc.height), rc };
   };
   const headAt = (x: number, y: number) =>
-    target.current?.heads.find((h) => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + HEAD - 4);
+    target.current?.heads.find((h) => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + target.current!.headH - 4);
 
   function onMove(e: React.PointerEvent) {
     if (!target.current || !cur.current) return;

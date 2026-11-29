@@ -2,5 +2,6 @@ node_modules/
 dist/
 dados/
 *.parquet
+*.zip
 .ipynb_checkpoints/
-MO810_Campinas_limpo.ipynb
+__pycache__/

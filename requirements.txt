@@ -1,0 +1,9 @@
+pysus
+pandas
+pyarrow
+numpy
+matplotlib
+seaborn
+geobr
+geopandas
+jupyter

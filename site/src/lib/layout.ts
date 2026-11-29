@@ -3,7 +3,7 @@ import { colorOf, type ColorBy, type Palette, type RGB } from "./colors";
 import { stats, type Pred, type Stat } from "./stats";
 import type { Consulta, Dot, Hospital, Raca, RacaGrupo, Tipo } from "./types";
 
-export type GroupBy = "none" | "tipo" | "hosp" | "cor" | "consultas";
+export type GroupBy = "none" | "binario" | "tipo" | "hosp" | "cor" | "consultas";
 export type Key = string | number;
 export const HEAD = 50; // altura reservada para o título de cada grupo
 
@@ -18,6 +18,8 @@ export interface Target {
   bars: Bar[];
   height: number;
   s: number; // lado da célula de cada ponto
+  headH: number; // altura reservada para o título de cada grupo
+  hs: number; // escala do texto dos títulos
 }
 
 export interface LayoutOpts {
@@ -29,10 +31,18 @@ export interface LayoutOpts {
   bars?: boolean; // desenha a faixa lateral com a cor da mãe
   headLines: (stat: Stat, def: GroupDef) => string[];
   headActive: (key: Key) => boolean;
+  cell?: number; // lado da célula (padrão: proporcional à largura)
+  poolCols?: number; // colunas quando todos os pontos ficam juntos
+  headScale?: number; // escala do texto dos títulos
 }
 
 export function groupDefs(group: GroupBy, hosp: Hospital[]): GroupDef[] {
   if (group === "none") return [{ key: "all", label: "", pred: () => true }];
+  if (group === "binario")
+    return [
+      { key: "pub", label: "Público", pred: (h: Hospital) => h.tipo === "A" },
+      { key: "priv", label: "Privado", pred: (h: Hospital) => h.tipo !== "A" },
+    ];
   if (group === "tipo")
     return TIPOS.map((t) => ({ key: t, label: `${t} · ${TSHORT[t]}`, pred: (h: Hospital) => h.tipo === t }));
   if (group === "hosp") {
@@ -50,16 +60,17 @@ export function groupDefs(group: GroupBy, hosp: Hospital[]): GroupDef[] {
 const size = (h: Hospital) => Object.values(h.c).reduce((a, c) => a + c.curto + c.ok + c.ign, 0);
 
 export function groupKey(group: GroupBy, d: Dot): Key {
-  return group === "none" ? "all" : group === "tipo" ? d.tipo : group === "hosp" ? d.hi : group === "cor" ? d.rg : d.p;
+  return group === "none" ? "all" : group === "binario" ? (d.tipo === "A" ? "pub" : "priv") : group === "tipo" ? d.tipo : group === "hosp" ? d.hi : group === "cor" ? d.rg : d.p;
 }
 
 /** Distribui os blocos (um por grupo) em linhas, como texto que quebra. */
 export function buildTarget(W: number, dots: Dot[], hosp: Hospital[], o: LayoutOpts, P: Palette): Target {
   const PAD = 12, GAPX = 22, GAPY = 20;
-  const s = Math.max(4, Math.min(8, W / 120));
+  const s = o.cell ?? Math.max(4, Math.min(8, W / 120));
+  const hs = o.headScale ?? 1, headH = Math.round(HEAD * hs);
   const maxCols = Math.floor((W - 2 * PAD) / s);
   const none = o.group === "none";
-  const hh = none ? 4 : HEAD;
+  const hh = none ? 4 : headH;
   const defs = groupDefs(o.group, hosp);
   const rank = new Map(groupDefs("hosp", hosp).map((g, k) => [g.key, k]));
   const buckets = new Map<Key, Dot[]>(defs.map((g) => [g.key, []]));
@@ -78,8 +89,8 @@ export function buildTarget(W: number, dots: Dot[], hosp: Hospital[], o: LayoutO
     arr.sort(o.bandBy
       ? (a, b) => ORDER_R[a.rg] - ORDER_R[b.rg] || ORDER_P[a.p] - ORDER_P[b.p] || rank.get(a.hi)! - rank.get(b.hi)!
       : (a, b) => cOrder(a) - cOrder(b) || rank.get(a.hi)! - rank.get(b.hi)! || ORDER_R[a.rg] - ORDER_R[b.rg] || ORDER_P[a.p] - ORDER_P[b.p]);
-    const cols = none ? maxCols : Math.min(maxCols, Math.max(6, Math.ceil(Math.sqrt(arr.length * 1.7))));
-    const bw = Math.max(cols * s, none ? 0 : 112);
+    const cols = none ? Math.min(maxCols, o.poolCols ?? maxCols) : Math.min(maxCols, Math.max(6, Math.ceil(Math.sqrt(arr.length * 1.7))));
+    const bw = Math.max(cols * s, none ? 0 : Math.round(112 * hs));
     const bandRows: { g: RacaGrupo; r0: number; r1: number }[] = [];
     // primeiro mede quantas linhas o bloco ocupa para decidir a quebra de linha da página
     let r = 0, c = 0, prev: RacaGrupo | null = null, start = 0;
@@ -115,7 +126,7 @@ export function buildTarget(W: number, dots: Dot[], hosp: Hospital[], o: LayoutO
     pos,
     col: dots.map((d) => colorOf(d, o.color, P)),
     al: dots.map((d) => (o.selected(d) ? 1 : o.hide ? 0 : 0.12)),
-    heads, bars, s,
+    heads, bars, s, headH, hs,
     height: Math.round(y + rowH + 14),
   };
 }
