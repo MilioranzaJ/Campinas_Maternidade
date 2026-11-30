@@ -1,0 +1,42 @@
+<html><head><style>html,body{margin:0;background:#141113!important;width:1664px;height:440px;overflow:hidden}</style></head><body><style>
+html,body{margin:0;background:transparent;overflow:hidden;color:#efe7e2;font-family:Helvetica,Arial,sans-serif}
+.linha{display:flex;gap:48px}
+.grupo{display:flex;flex-direction:column;gap:0;width:808px}
+.gt{font-family:Georgia,serif;font-size:34px;margin:0 0 6px}
+.salas{display:flex;gap:48px}
+.sala{width:380px}
+.cond{font-size:24px;font-weight:600;color:#a89d98;margin:0}
+.conta{font-size:24px;margin:2px 0 10px;height:44px;white-space:nowrap}
+.conta b{font-family:Georgia,serif;font-weight:400;font-size:40px;color:#e5484d;margin-right:8px}
+.grade{display:grid;grid-template-columns:repeat(10,24px);gap:7px}
+.b{width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+.b span{display:block;width:24px;height:24px;border-radius:50%;background:#f6d9c8;box-shadow:0 0 8px rgba(246,217,200,.35);opacity:0;transform:scale(.3);transition:opacity .35s,transform .45s}
+.b.af span{background:#e5484d;box-shadow:0 0 8px rgba(229,72,77,.55);width:14px;height:14px}
+.b.on span{opacity:1;transform:scale(1)}
+</style>
+<div class="linha">
+<div class="grupo"><p class="gt">Mães pardas</p><div class="salas">
+<div class="sala"><p class="cond">Pré-natal desde o 1º trimestre</p><p class="conta" data-k="Parda|cedo"></p><div class="grade" data-k="Parda|cedo"></div></div>
+<div class="sala"><p class="cond">Pré-natal tardio ou nenhum</p><p class="conta" data-k="Parda|tarde"></p><div class="grade" data-k="Parda|tarde"></div></div>
+</div></div>
+<div class="grupo"><p class="gt">Mães pretas</p><div class="salas">
+<div class="sala"><p class="cond">Pré-natal desde o 1º trimestre</p><p class="conta" data-k="Preta|cedo"></p><div class="grade" data-k="Preta|cedo"></div></div>
+<div class="sala"><p class="cond">Pré-natal tardio ou nenhum</p><p class="conta" data-k="Preta|tarde"></p><div class="grade" data-k="Preta|tarde"></div></div>
+</div></div>
+</div>
+<script>
+(function(){
+var N=__DATA__,seed=3;
+function rng(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+var S=[];
+Array.prototype.forEach.call(document.querySelectorAll('.grade'),function(el){
+ var k=el.getAttribute('data-k'),n=N[k],m=[];for(var i=0;i<100;i++)m.push(i<n);
+ for(var i=99;i>0;i--){var j=Math.floor(rng()*(i+1)),t=m[i];m[i]=m[j];m[j]=t;}
+ var bs=m.map(function(af){var b=document.createElement('div');b.className='b'+(af?' af':'');b.appendChild(document.createElement('span'));el.appendChild(b);return {b:b,af:af};});
+ S.push({bs:bs,conta:document.querySelector('.conta[data-k="'+k+'"]')});});
+function mostrar(a){S.forEach(function(s){var c=0;s.bs.forEach(function(x,i){var on=i<a;x.b.classList.toggle('on',on);if(on&&x.af)c++;});
+ s.conta.innerHTML='';var b=document.createElement('b');b.textContent=c;s.conta.appendChild(b);s.conta.appendChild(document.createTextNode('em cada 100'));});}
+var t0=null;function q(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/5000);mostrar(Math.ceil(100*k));if(k<1)requestAnimationFrame(q);}
+mostrar(0);setTimeout(function(){requestAnimationFrame(q);},700);
+})();
+</script></body></html>

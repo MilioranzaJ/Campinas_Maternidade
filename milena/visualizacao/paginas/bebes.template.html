@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cedo demais, pequenos demais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: íntimo e grave; cada ponto é um bebê que acaba de nascer
+   IDEA: um berçário visto de cima, em quatro salas de 100 bebês
+   PICTURE: grades de 100 pontos que surgem um a um; os bebês prematuros ou de baixo peso nascem menores e em vermelho
+   COLOUR and TYPE: quase preto quente, luz cor de pele clara, um só vermelho; Newsreader + Public Sans
+   LAYOUT: frase, uma linha por grupo (pardas, pretas) com as duas salas lado a lado, frase final, fonte */
+:root{color-scheme:dark;--bg:#141113;--ink:#efe7e2;--muted:#a89d98;--red:#e5484d;--glow:#f6d9c8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(32px,6vw,80px) max(5vw,18px)}
+h1{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:clamp(30px,4.6vw,50px);line-height:1.1;margin:0;max-width:22ch;text-wrap:balance}
+h1 em{font-style:normal;color:var(--red)}
+.sub{color:var(--muted);margin:16px 0 0;max-width:60ch}
+.legenda{display:flex;flex-wrap:wrap;gap:8px 24px;margin:20px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.legenda i{display:inline-block;border-radius:50%;margin-right:8px;vertical-align:middle}
+.grupo{margin-top:clamp(32px,5vw,56px)}
+.grupo h2{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:clamp(24px,3vw,32px);margin:0 0 14px}
+.par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(24px,4vw,56px)}
+.sala h3{font:600 15px "Public Sans",sans-serif;color:var(--muted);margin:0}
+.conta{margin:4px 0 12px;font-size:15px;min-height:1.6em}
+.conta b{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:clamp(34px,4.6vw,48px);color:var(--red);margin-right:8px;font-variant-numeric:tabular-nums;vertical-align:-4px}
+.grade{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(5px,1.2vw,10px);max-width:380px}
+.b{aspect-ratio:1;display:grid;place-items:center}
+.b span{display:block;width:100%;height:100%;border-radius:50%;background:var(--glow);box-shadow:0 0 10px rgba(246,217,200,.35);opacity:0;transform:scale(.3);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1.2)}
+.b.af span{background:var(--red);box-shadow:0 0 10px rgba(229,72,77,.55);width:58%;height:58%}
+.b.nasceu span{opacity:1;transform:scale(1)}
+.final{font-family:Newsreader,Georgia,serif;font-size:clamp(22px,2.8vw,30px);line-height:1.3;max-width:36ch;margin:clamp(36px,5vw,56px) 0 0;opacity:0;transition:opacity .9s ease}
+.final.on{opacity:1}
+.final em{font-style:normal;color:var(--red)}
+.pe{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-top:28px}
+.fonte{font-size:13px;color:var(--muted);margin:0;max-width:74ch}
+button{font:600 14px "Public Sans",sans-serif;color:var(--ink);background:transparent;border:1px solid #3a3235;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.b span,.final{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>Sem pré-natal no início da gestação, <em>1 em cada 5 bebês</em> de mães pretas e pardas nasce cedo demais ou pequeno demais</h1>
+<p class="sub">Cada ponto é um bebê nascido em Campinas. Compare os bebês cujas mães começaram o pré-natal no 1º trimestre com os bebês cujas mães começaram depois ou não fizeram nenhuma consulta.</p>
+<ul class="legenda">
+  <li><i style="width:12px;height:12px;background:#f6d9c8"></i>Nasceu a termo e com peso adequado</li>
+  <li><i style="width:8px;height:8px;background:#e5484d"></i>Nasceu prematuro ou com baixo peso</li>
+</ul>
+
+<section class="grupo">
+  <h2>Mães pardas</h2>
+  <div class="par">
+    <div class="sala"><h3>Pré-natal desde o 1º trimestre</h3><p class="conta" data-conta="Parda|cedo"></p><div class="grade" data-grade="Parda|cedo" role="img" aria-label="100 bebês de mães pardas com pré-natal desde o 1º trimestre; __EM100_Parda|cedo__ prematuros ou com baixo peso"></div></div>
+    <div class="sala"><h3>Pré-natal tardio ou nenhum</h3><p class="conta" data-conta="Parda|tarde"></p><div class="grade" data-grade="Parda|tarde" role="img" aria-label="100 bebês de mães pardas com pré-natal tardio ou nenhum; __EM100_Parda|tarde__ prematuros ou com baixo peso"></div></div>
+  </div>
+</section>
+
+<section class="grupo">
+  <h2>Mães pretas</h2>
+  <div class="par">
+    <div class="sala"><h3>Pré-natal desde o 1º trimestre</h3><p class="conta" data-conta="Preta|cedo"></p><div class="grade" data-grade="Preta|cedo" role="img" aria-label="100 bebês de mães pretas com pré-natal desde o 1º trimestre; __EM100_Preta|cedo__ prematuros ou com baixo peso"></div></div>
+    <div class="sala"><h3>Pré-natal tardio ou nenhum</h3><p class="conta" data-conta="Preta|tarde"></p><div class="grade" data-grade="Preta|tarde" role="img" aria-label="100 bebês de mães pretas com pré-natal tardio ou nenhum; __EM100_Preta|tarde__ prematuros ou com baixo peso"></div></div>
+  </div>
+</section>
+
+<p class="final" id="final">De 2016 a 2025, <em>__BEBES_AF__ bebês</em> de mães pretas e pardas nasceram prematuros ou com baixo peso depois de um pré-natal que começou tarde ou não aconteceu. São cerca de __BEBES_EXC__ a mais do que se tivessem a mesma taxa dos bebês cujo pré-natal começou cedo.</p>
+
+<div class="pe">
+  <p class="fonte">Mães residentes em Campinas, gestação de um bebê, 2016–2025 (SINASC/Ministério da Saúde; 2025 preliminar). Prematuro: menos de 37 semanas; baixo peso: menos de 2.500 g. Prematuros ou com baixo peso: pardas __PCT_Parda|cedo__ (pré-natal desde o 1º trimestre) e __PCT_Parda|tarde__ (tardio ou nenhum); pretas __PCT_Preta|cedo__ e __PCT_Preta|tarde__; brancas, como referência, __PCT_Branca|cedo__ e __PCT_Branca|tarde__. É uma associação: quem começa o pré-natal tarde costuma enfrentar outras dificuldades que a base não mede. Cada ponto representa 1% dos bebês do grupo; a página guarda só contagens agregadas.</p>
+  <button id="de-novo">Ver de novo</button>
+</div>
+</main>
+<script>
+{
+const D = __DATA__;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+let semente = 3;
+const salas = [...document.querySelectorAll('[data-grade]')].map((el) => {
+  const k = el.dataset.grade, n = D[k].em100, r = rng(semente += 7);
+  const marcas = Array.from({ length: 100 }, (_, i) => i < n);
+  for (let i = 99; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [marcas[i], marcas[j]] = [marcas[j], marcas[i]]; }
+  const bebes = marcas.map((af) => { const b = document.createElement('div'); b.className = 'b' + (af ? ' af' : ''); b.appendChild(document.createElement('span')); el.appendChild(b); return { b, af }; });
+  return { bebes, conta: document.querySelector(`[data-conta="${k}"]`), total: n };
+});
+const final = document.getElementById('final');
+function mostrar(ate) {
+  for (const s of salas) {
+    let af = 0;
+    s.bebes.forEach((x, i) => { const nasc = i < ate; x.b.classList.toggle('nasceu', nasc); if (nasc && x.af) af++; });
+    s.conta.replaceChildren();
+    const b = document.createElement('b'); b.textContent = String(af);
+    s.conta.append(b, document.createTextNode('em cada 100 nasceram prematuros ou com baixo peso'));
+  }
+  final.classList.toggle('on', ate >= 100);
+}
+let anim = null;
+function tocar() {
+  cancelAnimationFrame(anim);
+  if (reduce) { mostrar(100); return; }
+  const t0 = performance.now(), dur = 6000;
+  const passo = (t) => { const k = Math.min(1, (t - t0) / dur); mostrar(Math.ceil(100 * k)); if (k < 1) anim = requestAnimationFrame(passo); };
+  mostrar(0); anim = requestAnimationFrame(passo);
+}
+document.getElementById('de-novo').addEventListener('click', tocar);
+mostrar(0);
+let visto = false;
+new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !visto) { visto = true; tocar(); } }, { threshold: 0.25 }).observe(document.querySelector('.grupo'));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O diploma não protege igual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: uma frase, uma imagem; silêncio em volta
+   IDEA: o memorial de arcos do Periscopic reduzido a dois grupos de 100 mães
+   PICTURE: dois leques de 100 arcos lado a lado; o cuidado que faltou em vermelho
+   COLOUR and TYPE: quase preto quente, tinta cor de papel, um só vermelho; Newsreader + Public Sans
+   LAYOUT: frase no topo, os dois leques, uma linha de fonte */
+:root{color-scheme:dark;--bg:#141113;--ink:#efe7e2;--muted:#a89d98;--red:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(32px,6vw,80px) max(5vw,18px)}
+h1{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:clamp(32px,5vw,52px);line-height:1.08;margin:0;max-width:20ch;text-wrap:balance}
+h1 em{font-style:normal;color:var(--red)}
+.sub{color:var(--muted);margin:16px 0 0;max-width:58ch}
+.par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,48px);margin-top:clamp(32px,5vw,56px)}
+.painel h2{font:600 16px "Public Sans",sans-serif;margin:0;color:var(--muted)}
+.conta{font-family:Newsreader,Georgia,serif;font-size:clamp(44px,6vw,64px);line-height:1;margin:6px 0 4px;color:var(--red);font-variant-numeric:tabular-nums}
+.conta small{font-family:"Public Sans",sans-serif;font-size:16px;color:var(--ink);margin-left:8px}
+.fig{position:relative;height:clamp(220px,30vw,320px)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.pe{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-top:28px}
+.fonte{font-size:13px;color:var(--muted);margin:0;max-width:70ch}
+button{font:600 14px "Public Sans",sans-serif;color:var(--ink);background:transparent;border:1px solid #3a3235;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>Mesmo com diploma universitário, <em>__CEM_PRETA__ em cada 100</em> mães pretas tiveram pré-natal inadequado. Entre as brancas, __CEM_BRANCA__.</h1>
+<p class="sub">Cada arco é uma mãe com ensino superior em Campinas. O arco vai da concepção ao parto: o comprimento são as semanas de gestação e a altura, o número de consultas de pré-natal. Em vermelho, o pré-natal que começou tarde ou teve consultas de menos.</p>
+<div class="par">
+  <div class="painel">
+    <h2>100 mães brancas</h2>
+    <p class="conta"><span id="n-branca">0</span><small>com pré-natal inadequado</small></p>
+    <div class="fig"><canvas id="cv-branca" role="img" aria-label="100 arcos, um por mãe branca com ensino superior; __CEM_BRANCA__ em vermelho"></canvas></div>
+  </div>
+  <div class="painel">
+    <h2>100 mães pretas</h2>
+    <p class="conta"><span id="n-preta">0</span><small>com pré-natal inadequado</small></p>
+    <div class="fig"><canvas id="cv-preta" role="img" aria-label="100 arcos, um por mãe preta com ensino superior; __CEM_PRETA__ em vermelho"></canvas></div>
+  </div>
+</div>
+<div class="pe">
+  <p class="fonte">Mães com ensino superior residentes em Campinas, 2016–2025 (SINASC/Ministério da Saúde; 2025 preliminar). Pré-natal inadequado pelo índice de Kotelchuck: __PCT_BRANCA__ das brancas e __PCT_PRETA__ das pretas. Cada arco representa 1% das mães do grupo: elas foram ordenadas por número de consultas e semanas de gestação e divididas em 100 fatias, e cada arco mostra a mãe do meio da sua fatia. Arcos iguais aparecem um pouco acima um do outro, para que todos fiquem visíveis. A página guarda só esses 100 pares de números por grupo, sem nada que identifique alguém.</p>
+  <button id="de-novo">Ver de novo</button>
+</div>
+</main>
+<script>
+{
+const D = __DATA__;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Cada arco usa os valores exatos (consultas, semanas). Arcos idênticos sobem DUP px cada,
+   para que todos fiquem visíveis; a escala vai até o maior valor do próprio dado. */
+const DUP = 3;
+const TODOS = [...D.Branca, ...D.Preta];
+const MAXC = Math.max(...TODOS.map((a) => a[1])), MAXS = Math.max(...TODOS.map((a) => a[2]));
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+function preparar(grupo, seed) {
+  const r = rng(seed), vistos = new Map();
+  return D[grupo].map(([v, c, s]) => {
+    const k = v + '|' + c + '|' + s, n = vistos.get(k) || 0; vistos.set(k, n + 1);
+    return [v, c, s, n, r()];               // n = quantos arcos iguais vieram antes
+  }).sort((a, b) => a[4] - b[4]);         // a ordem de aparecer é aleatória; os valores, não
+}
+const MAXDUP = Math.max(...['Branca', 'Preta'].flatMap((g) => preparar(g, 1).map((a) => a[3])));
+const paineis = [
+  { cv: document.getElementById('cv-branca'), n: document.getElementById('n-branca'), arcos: preparar('Branca', 3) },
+  { cv: document.getElementById('cv-preta'), n: document.getElementById('n-preta'), arcos: preparar('Preta', 11) },
+];
+function desenhar(p, ate) {
+  const fig = p.cv.parentElement, dpr = window.devicePixelRatio || 1, W = fig.clientWidth, H = fig.clientHeight;
+  if (p.cv.width !== Math.round(W * dpr) || p.cv.height !== Math.round(H * dpr)) { p.cv.width = Math.round(W * dpr); p.cv.height = Math.round(H * dpr); }
+  const g = p.cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const base = H - 4, x = (s) => 2 + (s / MAXS) * (W - 4), h = (c, n) => (c / MAXC) * (H - 10 - DUP * MAXDUP) + DUP * n;
+  g.strokeStyle = '#3a3235'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, base + 0.5); g.lineTo(W, base + 0.5); g.stroke();
+  let vermelhos = 0;
+  const ordem = p.arcos.slice(0, ate);
+  for (const pass of [0, 1]) for (const [v, c, s, n] of ordem) {
+    if (v !== pass) continue;
+    const x0 = x(0), x1 = x(s);
+    g.beginPath(); g.ellipse((x0 + x1) / 2, base, (x1 - x0) / 2, Math.max(1, h(c, n)), 0, Math.PI, 2 * Math.PI);
+    if (v) { g.strokeStyle = '#e5484d'; g.globalAlpha = 1; g.lineWidth = 2.4; vermelhos++; }
+    else { g.strokeStyle = '#efe7e2'; g.globalAlpha = 0.22; g.lineWidth = 1.1; }
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  p.n.textContent = String(vermelhos);
+}
+let anim = null;
+function tocar() {
+  cancelAnimationFrame(anim);
+  if (reduce) { paineis.forEach((p) => desenhar(p, 100)); return; }
+  const t0 = performance.now(), dur = 4200;
+  const passo = (t) => {
+    const k = Math.min(1, (t - t0) / dur), ate = Math.ceil(100 * k);
+    paineis.forEach((p) => desenhar(p, ate));
+    if (k < 1) anim = requestAnimationFrame(passo);
+  };
+  anim = requestAnimationFrame(passo);
+}
+document.getElementById('de-novo').addEventListener('click', tocar);
+let visto = false;
+const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !visto) { visto = true; tocar(); } }, { threshold: 0.3 });
+paineis.forEach((p) => { desenhar(p, 0); io.observe(p.cv); });
+let tm; new ResizeObserver(() => { clearTimeout(tm); tm = setTimeout(() => { cancelAnimationFrame(anim); paineis.forEach((p) => desenhar(p, 100)); }, 120); }).observe(document.querySelector('.par'));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corações sem escuta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: íntimo e grave; cada ponto é uma vida que já pulsa
+   IDEA: um berçário visto de cima, corações que se acendem quando alguém os escuta pela primeira vez
+   PICTURE: duas grades de 100 corações pulsando; os que ainda não foram escutados no fim do 1º trimestre ganham um anel vermelho
+   COLOUR and TYPE: quase preto quente, luz cor de pele clara, um só vermelho; Newsreader + Public Sans
+   LAYOUT: frase, contador de semanas grande, as duas grades lado a lado, uma linha de fonte */
+:root{color-scheme:dark;--bg:#141113;--ink:#efe7e2;--muted:#a89d98;--red:#e5484d;--glow:#f6d9c8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(32px,6vw,80px) max(5vw,18px)}
+h1{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:clamp(32px,5vw,52px);line-height:1.08;margin:0;max-width:21ch;text-wrap:balance}
+.sub{color:var(--muted);margin:16px 0 0;max-width:58ch}
+.semana{display:flex;align-items:baseline;gap:14px;margin-top:clamp(28px,4vw,44px)}
+.semana b{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:clamp(40px,6vw,64px);line-height:1;font-variant-numeric:tabular-nums;min-width:2.2ch}
+.semana span{color:var(--muted)}
+.barra{height:4px;background:#2a2326;border-radius:2px;margin-top:12px;position:relative}
+.barra i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:2px;width:0}
+.barra u{position:absolute;top:-6px;width:2px;height:16px;background:var(--red);text-decoration:none}
+.marca{font-size:13px;color:var(--muted);margin-top:6px;position:relative;height:18px}
+.marca span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:clamp(28px,5vw,64px);margin-top:clamp(28px,4vw,44px)}
+.painel h2{font:600 16px "Public Sans",sans-serif;margin:0 0 4px;color:var(--muted)}
+.conta{font-size:15px;margin:0 0 16px;min-height:1.5em}
+.conta b{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:clamp(36px,5vw,52px);color:var(--red);margin-right:8px;font-variant-numeric:tabular-nums;vertical-align:-4px}
+.grade{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(6px,1.4vw,12px);max-width:420px}
+.c{aspect-ratio:1;border-radius:50%;position:relative;background:#2a2326;transition:background-color .5s ease,box-shadow .5s ease}
+.c::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent;transition:border-color .4s ease}
+.c.vivo{background:var(--glow);box-shadow:0 0 12px rgba(246,217,200,.45)}
+.c.tarde::after{border-color:var(--red)}
+.c.tarde:not(.vivo){background:#3b2326}
+@media (prefers-reduced-motion: no-preference){
+  .c{animation:fraco 2.4s ease-in-out infinite;animation-delay:var(--d)}
+  .c.vivo{animation:bate 1.1s ease-in-out infinite;animation-delay:var(--d)}
+}
+@keyframes fraco{0%,100%{opacity:.55}50%{opacity:.85}}
+@keyframes bate{0%,100%{transform:scale(1)}12%{transform:scale(1.18)}24%{transform:scale(.96)}36%{transform:scale(1.1)}}
+.final{font-family:Newsreader,Georgia,serif;font-size:clamp(22px,2.8vw,30px);line-height:1.3;max-width:34ch;margin:clamp(32px,4vw,48px) 0 0;opacity:0;transition:opacity .8s ease}
+.final.on{opacity:1}
+.final em{font-style:normal;color:var(--red)}
+.pe{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-top:28px}
+.fonte{font-size:13px;color:var(--muted);margin:0;max-width:72ch}
+button{font:600 14px "Public Sans",sans-serif;color:var(--ink);background:transparent;border:1px solid #3a3235;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>Cada ponto é um coração que já bate</h1>
+<p class="sub">Ele se acende no mês em que a mãe faz a primeira consulta de pré-natal. O de quem não fez nenhuma consulta nunca se acende. Acompanhe as semanas da gestação.</p>
+
+<div class="semana" aria-live="off"><b id="sem">0</b><span>semanas de gestação</span></div>
+<div class="barra" aria-hidden="true"><i id="prog"></i><u style="left:calc(3 * 4.345 / 40 * 100%)"></u></div>
+<div class="marca" aria-hidden="true"><span style="left:calc(3 * 4.345 / 40 * 100%)">fim do 1º trimestre</span></div>
+
+<div class="par">
+  <div class="painel">
+    <h2>100 mães brancas</h2>
+    <p class="conta" id="t-branca"></p>
+    <div class="grade" id="g-branca" role="img" aria-label="100 pontos, um por mãe branca; __COR_BRANCA__ passaram o 1º trimestre sem nenhuma consulta de pré-natal"></div>
+  </div>
+  <div class="painel">
+    <h2>100 mães pretas</h2>
+    <p class="conta" id="t-preta"></p>
+    <div class="grade" id="g-preta" role="img" aria-label="100 pontos, um por mãe preta; __COR_PRETA__ passaram o 1º trimestre sem nenhuma consulta de pré-natal"></div>
+  </div>
+</div>
+
+<p class="final" id="final">Em Campinas, de 2016 a 2025, <em>__N_NEGRAS__ mães pretas e pardas</em> passaram o primeiro trimestre inteiro sem nenhuma consulta de pré-natal.</p>
+
+<div class="pe">
+  <p class="fonte">Mães residentes em Campinas, 2016–2025 (SINASC/Ministério da Saúde; 2025 preliminar): mês da primeira consulta de pré-natal. Passaram o 1º trimestre sem nenhuma consulta (começaram no 4º mês ou depois, ou não fizeram pré-natal) __PCT_BRANCA__ das mães brancas e __PCT_PRETA__ das pretas. Cada ponto representa 1% das mães do grupo. O registro guarda só o mês da primeira consulta, por isso cada coração se acende no fim desse mês. Mães sem o mês registrado ficam de fora. A página guarda só contagens agregadas.</p>
+  <button id="de-novo">Ver de novo</button>
+</div>
+</main>
+<script>
+{
+const D = __DATA__;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// O dado tem só o MÊS da 1ª consulta (0 = não fez pré-natal): o coração acende no fim desse mês.
+const SEM_MES = 4.345, FIM = 40, TRI = 3 * SEM_MES;
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+const grupos = [['Branca', 'g-branca', 't-branca', 5], ['Preta', 'g-preta', 't-preta', 9]].map(([k, gid, tid, seed]) => {
+  const r = rng(seed), el = document.getElementById(gid);
+  const pts = D[k].map((mes) => {
+    const c = document.createElement('div'); c.className = 'c';
+    c.style.setProperty('--d', (-r() * 2.4).toFixed(2) + 's');
+    el.appendChild(c);
+    return { c, inicio: mes === 0 ? Infinity : mes * SEM_MES, tarde: mes === 0 || mes >= 4 };
+  });
+  return { pts, txt: document.getElementById(tid), nome: k };
+});
+const semEl = document.getElementById('sem'), prog = document.getElementById('prog'), final = document.getElementById('final');
+function mostrar(semana) {
+  semEl.textContent = String(Math.min(FIM, Math.floor(semana)));
+  prog.style.width = (100 * Math.min(semana, FIM) / FIM) + '%';
+  for (const g of grupos) {
+    let sem = 0;
+    for (const p of g.pts) {
+      const vivo = semana >= p.inicio;
+      p.c.classList.toggle('vivo', vivo);
+      p.c.classList.toggle('tarde', p.tarde && semana >= TRI);
+      if (!vivo) sem++;
+    }
+    const tardes = g.pts.filter((p) => p.tarde).length;
+    g.txt.replaceChildren();
+    if (semana >= TRI) {
+      const b = document.createElement('b'); b.textContent = String(tardes);
+      g.txt.append(b, document.createTextNode('passaram o 1º trimestre sem nenhuma consulta'));
+    } else {
+      const b = document.createElement('b'); b.textContent = String(sem);
+      g.txt.append(b, document.createTextNode('ainda sem nenhuma consulta'));
+    }
+  }
+  final.classList.toggle('on', semana >= TRI + 2);
+}
+let anim = null;
+function tocar() {
+  cancelAnimationFrame(anim);
+  if (reduce) { mostrar(FIM); return; }
+  const t0 = performance.now(), ate = 7000, pausa = 1600, depois = 3000;
+  const passo = (t) => {
+    const dt = t - t0; let s;
+    if (dt < ate) s = TRI * dt / ate;
+    else if (dt < ate + pausa) s = TRI;
+    else s = TRI + (FIM - TRI) * Math.min(1, (dt - ate - pausa) / depois);
+    mostrar(s);
+    if (s < FIM) anim = requestAnimationFrame(passo);
+  };
+  anim = requestAnimationFrame(passo);
+}
+document.getElementById('de-novo').addEventListener('click', tocar);
+mostrar(0);
+let visto = false;
+new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !visto) { visto = true; tocar(); } }, { threshold: 0.3 }).observe(document.querySelector('.par'));
+}
+</script>
+</body>
+</html>

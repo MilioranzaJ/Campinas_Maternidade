@@ -1,0 +1,22 @@
+<html><head><style>html,body{margin:0;background:#141113!important;width:1000px;height:496px;overflow:hidden}</style></head><body><style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block;width:1000px;height:496px}</style><canvas id="c" width="2000" height="992"></canvas><script>
+(function(){
+var c=document.getElementById('c'),g=c.getContext('2d');g.scale(2,2);
+var W=1000,H=496,N=__N__,E=__E__,cols=Math.floor(Math.sqrt(N*W/H)),pitch=W/cols;
+while(Math.ceil(N/cols)*pitch>H){cols++;pitch=W/cols;}
+var r=pitch*0.33,t0=null;
+function quadro(t){
+  if(t0===null)t0=t;var k=(t-t0)/1000;
+  var vis=Math.min(N,Math.floor(N*Math.min(1,k/2.4)));
+  var v=Math.max(0,Math.min(1,(k-2.9)/1.1));
+  g.clearRect(0,0,W,H);
+  for(var i=0;i<vis;i++){
+    var x=(i%cols)*pitch+pitch/2,y=Math.floor(i/cols)*pitch+pitch/2,ex=i>=N-E;
+    g.beginPath();g.arc(x,y,r,0,6.2832);
+    if(ex){g.fillStyle='rgba(239,231,226,'+(0.6*(1-v))+')';g.fill();g.fillStyle='rgba(229,72,77,'+v+')';g.fill();}
+    else{g.fillStyle='rgba(239,231,226,'+(0.6-0.34*v)+')';g.fill();}
+  }
+  if(k<4.2)requestAnimationFrame(quadro);
+}
+requestAnimationFrame(quadro);
+})();
+</script></body></html>

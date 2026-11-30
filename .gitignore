@@ -5,3 +5,6 @@ dados/
 *.zip
 .ipynb_checkpoints/
 __pycache__/
+
+# guia local da Milena para agentes de código (não versionado)
+/AGENTS.md

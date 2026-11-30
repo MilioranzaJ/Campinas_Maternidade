@@ -1,0 +1,50 @@
+<html><head><style>html,body{margin:0;background:#141113!important;width:1000px;height:580px;overflow:hidden}</style></head><body><style>
+html,body{margin:0;background:transparent;overflow:hidden;color:#efe7e2;font-family:Helvetica,Arial,sans-serif}
+.topo{display:flex;align-items:baseline;gap:16px;height:64px}
+.topo b{font-family:Georgia,serif;font-weight:400;font-size:56px;min-width:80px}
+.topo span{font-size:26px;color:#a89d98}
+.barra{position:relative;height:6px;background:#2a2326;border-radius:3px;margin-top:8px}
+.barra i{position:absolute;left:0;top:0;bottom:0;width:0;background:#efe7e2;border-radius:3px}
+.barra u{position:absolute;left:32.59%;top:-8px;width:3px;height:22px;background:#e5484d}
+.par{display:flex;gap:100px;margin-top:28px}
+.painel{width:440px}
+.rot{font-size:26px;font-weight:600;color:#a89d98;margin:0}
+.conta{font-size:24px;margin:4px 0 12px;height:48px;white-space:nowrap}
+.conta b{font-family:Georgia,serif;font-weight:400;font-size:44px;color:#e5484d;margin-right:10px}
+.grade{display:grid;grid-template-columns:repeat(10,26px);gap:9px;padding:6px}
+.c{width:26px;height:26px;opacity:.7}.c svg{display:block;width:26px;height:26px;overflow:visible}.c path{fill:#3a3034;stroke:transparent;stroke-width:2.6;transition:fill .5s,stroke .4s}
+.c.vivo{opacity:1;animation:acende .45s ease-out,bate .9s ease-in-out infinite;animation-delay:0s,calc(.45s + var(--d));filter:drop-shadow(0 0 5px rgba(246,217,200,.55))}.c.vivo path{fill:#f6d9c8}
+.c.tarde path{stroke:#e5484d}
+@keyframes acende{0%{transform:scale(.5)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes bate{0%,100%{transform:scale(1)}15%{transform:scale(1.16)}30%{transform:scale(.97)}45%{transform:scale(1.08)}}
+</style>
+<div class="topo"><b id="s">0</b><span>semanas de gestação</span></div>
+<div class="barra"><i id="p"></i><u></u></div>
+<div class="par">
+<div class="painel"><p class="rot">100 mães brancas</p><p class="conta" id="tb"></p><div class="grade" id="gb"></div></div>
+<div class="painel"><p class="rot">__ROTULO__</p><p class="conta" id="tp"></p><div class="grade" id="gp"></div></div>
+</div>
+<script>
+(function(){
+var D=__DATA__;
+/* O dado registra só o MÊS da 1ª consulta (0 = não fez pré-natal). Cada coração acende no FIM desse mês,
+   quando com certeza ela já tinha começado; quem não fez pré-natal nunca acende. Fim do 1º trimestre = fim do 3º mês. */
+var M=4.345,T=3*M;
+var seed=5;function r(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+function montar(meses,id){var el=document.getElementById(id),out=[];
+ meses.forEach(function(m){var c=document.createElement('div');c.className='c';c.innerHTML='<svg viewBox="0 0 24 23"><path d="M12 21.6C5 16 1 12.2 1 7.5 1 4.2 3.6 1.6 6.8 1.6c2.1 0 4 1.1 5.2 2.9 1.2-1.8 3.1-2.9 5.2-2.9 3.2 0 5.8 2.6 5.8 5.9 0 4.7-4 8.5-11 14.1z"/></svg>';c.style.setProperty('--d',(-r()*0.9).toFixed(2)+'s');el.appendChild(c);out.push({c:c,ini:m===0?Infinity:m*M,tarde:m===0||m>=4});});return out;}
+var G=[[montar(D.Branca,'gb'),document.getElementById('tb')],[montar(D.Grupo,'gp'),document.getElementById('tp')]];
+var sEl=document.getElementById('s'),pEl=document.getElementById('p');
+function mostrar(s){
+ sEl.textContent=Math.min(40,Math.floor(s));pEl.style.width=(100*Math.min(s,40)/40)+'%';
+ G.forEach(function(x){var com=0,tar=0;x[0].forEach(function(p){var v=s>=p.ini;if(v&&!p.c.classList.contains('vivo'))p.c.classList.add('vivo');p.c.classList.toggle('tarde',p.tarde&&s>=T);if(v)com++;if(p.tarde)tar++;});
+  x[1].innerHTML='';var b=document.createElement('b');
+  if(s>=T){b.textContent=tar;x[1].appendChild(b);x[1].appendChild(document.createTextNode('sem consulta no 1º trimestre'));}
+  else{b.textContent=com+'%';x[1].appendChild(b);x[1].appendChild(document.createTextNode('já começaram o pré-natal'));}});
+}
+var t0=null;function q(t){if(t0===null)t0=t;var d=t-t0,s;
+ if(d<8000)s=T*d/8000;else if(d<10000)s=T;else s=T+(40-T)*Math.min(1,(d-10000)/3000);
+ mostrar(s);if(s<40)requestAnimationFrame(q);}
+mostrar(0);setTimeout(function(){requestAnimationFrame(q);},600);
+})();
+</script></body></html>
