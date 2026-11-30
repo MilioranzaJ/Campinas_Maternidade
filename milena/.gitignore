@@ -1,0 +1,7 @@
+dados/*.csv
+dados/*.pkl
+resultados/
+saida/
+__pycache__/
+.ipynb_checkpoints/
+.venv/

@@ -1,0 +1,7 @@
+pandas>=2.2
+numpy>=1.26
+statsmodels>=0.14
+# opcionais:
+#   pip install basedosdados   -> extracao/00_extrair.py (extração pelo Python)
+#   pip install playwright     -> visualizacao/04_videos.py (precisa também do ffmpeg)
+#   pip install pyreaddbc      -> extracao/05_conferir_datasus.py (conferência com o DATASUS)

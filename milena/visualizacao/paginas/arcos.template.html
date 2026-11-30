@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cada arco é uma gestação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: grave, contido; cada marca é uma gestação real de Campinas
+   IDEA: o memorial de arcos do Periscopic, trocando vidas por gestações e anos por consultas
+   PICTURE: leque de arcos sobre fundo escuro, cor pela raça da mãe, altura pelo número de consultas, com o arco de 7 consultas tracejado
+   COLOUR and TYPE: quase preto quente, tinta cor de papel, cinco cores categóricas validadas para tema escuro; Newsreader + Public Sans
+   LAYOUT: título e contadores no topo, controles numa linha, o leque grande, depois a comparação por raça */
+:root{color-scheme:dark;--bg:#141113;--ink:#efe7e2;--muted:#a89d98;--faint:#3a3235;--line:#2a2326}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 40px;align-items:flex-end}
+h1{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:clamp(32px,4.6vw,48px);line-height:1.05;margin:0;text-wrap:balance}
+.sub{color:var(--muted);max-width:62ch;margin:12px 0 0}
+.counters{display:flex;gap:28px;flex-wrap:wrap}
+.counter b{display:block;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:clamp(28px,3.6vw,40px);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.counter span{font-size:13px;color:var(--muted)}
+.counter.alerta b{color:#ff7a6b}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:26px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:500 14px "Public Sans",sans-serif;color:var(--ink);background:transparent;border:1px solid var(--faint);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer}
+select{border-radius:10px;font-size:16px;background:#1c1719}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:2px solid #ff7a6b;outline-offset:2px}
+.raca button[aria-pressed=false]{opacity:.45}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.raca button[aria-pressed=true]{background:#231d20;color:var(--ink);border-color:#6b5f63}
+.fig{position:relative;height:clamp(340px,52vw,560px);margin-top:8px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:#231d20;border:1px solid var(--faint);border-radius:8px;padding:8px 10px;font-size:13px;white-space:nowrap;z-index:2;font-variant-numeric:tabular-nums}
+.tip div:first-child{font-weight:600;margin-bottom:2px}
+.nota{font-size:13px;color:var(--muted);margin:8px 0 0}
+h2{font-family:Newsreader,Georgia,serif;font-weight:400;font-size:clamp(24px,3vw,32px);margin:44px 0 6px}
+.rows{display:grid;gap:10px;margin-top:16px}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr) 150px;gap:14px;align-items:center}
+.row .nome{font-weight:600;font-size:15px}
+.bar{height:22px;background:#231d20;border-radius:3px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.row .val{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted);text-align:right}
+.row .val b{color:var(--ink);font-weight:600;font-size:16px}
+details{margin-top:36px;color:var(--muted);font-size:14px}
+summary{cursor:pointer;color:var(--ink);font-weight:500;min-height:44px;display:flex;align-items:center}
+details li{margin-bottom:8px;max-width:78ch}
+@media(max-width:600px){.row{grid-template-columns:80px minmax(0,1fr) 96px}.row .val{font-size:12px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="top">
+  <div>
+    <h1>Cada arco é uma gestação</h1>
+    <p class="sub">Mães que moram em Campinas. O arco vai da concepção ao parto; sua altura é o número de consultas de pré-natal e sua cor, a raça da mãe. O arco tracejado marca o mínimo de 7 consultas.</p>
+  </div>
+  <div class="counters" aria-live="polite">
+    <div class="counter"><b id="c-gest">0</b><span>gestações</span></div>
+    <div class="counter alerta"><b id="c-abaixo">0</b><span>com menos de 7 consultas</span></div>
+    <div class="counter alerta"><b id="c-falta">0</b><span>consultas que faltaram para chegar a 7</span></div>
+  </div>
+</div>
+
+<div class="ctrl">
+  <div class="chips" id="anos" role="group" aria-label="Ano"></div>
+  <select id="esc" aria-label="Escolaridade da mãe">
+    <option value="-1">Todas as escolaridades</option>
+    <option value="0">Até o fundamental</option>
+    <option value="1">Ensino médio</option>
+    <option value="2">Ensino superior</option>
+  </select>
+  <button id="replay">Desenhar de novo</button>
+</div>
+<div class="chips raca" id="racas" role="group" aria-label="Raça da mãe"></div>
+
+<div class="fig" id="fig"><canvas id="cv" role="img" aria-label="Arcos de gestação por número de consultas de pré-natal, coloridos pela raça da mãe"></canvas></div>
+<p class="nota">Passe o cursor sobre o gráfico para ver quantas gestações tiveram cada número de consultas. As linhas cinza na base são gestações sem registro do número de consultas.</p>
+
+<h2>Em cada 100 mães, quantas ficaram abaixo de 7 consultas</h2>
+<p class="sub" id="filtro-txt"></p>
+<div class="rows" id="rows"></div>
+
+<details>
+<summary>De onde vêm esses dados</summary>
+<ul>
+  <li>SINASC (Ministério da Saúde), via Base dos Dados: Declarações de Nascido Vivo de mães residentes em Campinas (código 3509502), 2016 a 2025. Registros conferidos ano a ano com os totais da consulta. Os dados de 2025 ainda são preliminares e podem ser revisados.</li>
+  <li>Altura do arco: número de consultas de pré-natal registrado (campo CONSPRENAT). O mínimo de 7 é o corte usado pelo próprio SINASC para "7 ou mais consultas".</li>
+  <li>Comprimento do arco: semanas de gestação no parto. Partos prematuros pousam antes.</li>
+  <li>Cada arco usa os valores exatos de consultas e semanas. Gestações iguais ficam sobrepostas; como os arcos são semitransparentes, onde há mais gestações a linha fica mais clara.</li>
+  <li>O arquivo guarda apenas contagens agregadas (ano, raça, escolaridade, consultas e semanas), sem nenhum dado que identifique pessoas; cada arco é desenhado a partir dessas contagens.</li>
+  <li>Um número menor de consultas também pode refletir uma gestação mais curta; por isso o painel de comparação traz a média de consultas e o percentual abaixo de 7.</li>
+</ul>
+</details>
+</main>
+
+<script>
+{
+const D = __DATA__;
+const RACAS = [
+  { id: 0, nome: 'Branca', cor: '#338ced' },
+  { id: 1, nome: 'Parda', cor: '#e76624' },
+  { id: 2, nome: 'Preta', cor: '#00a888' },
+  { id: 3, nome: 'Indígena', cor: '#d28e05' },
+  { id: 4, nome: 'Amarela', cor: '#e24d8b' },
+  { id: 5, nome: 'Sem raça', cor: '#9c9c9c' },
+];
+const ANOS = [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = (n) => Math.round(n).toLocaleString('pt-BR');
+const dec = (n, d = 1) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+const estado = { ano: 2024, esc: -1, racas: new Set([0, 1, 2, 3, 4, 5]) };
+
+/* controles */
+const anosEl = document.getElementById('anos');
+[...ANOS, 'todos'].forEach((a) => {
+  const b = document.createElement('button');
+  b.textContent = a === 'todos' ? '2016–2025' : a === 2025 ? '2025 (preliminar)' : String(a);
+  b.dataset.ano = a;
+  b.setAttribute('aria-pressed', String(a === estado.ano));
+  b.addEventListener('click', () => { estado.ano = a === 'todos' ? 'todos' : +a; marcarAnos(); refazer(); });
+  anosEl.appendChild(b);
+});
+function marcarAnos() { for (const b of anosEl.children) b.setAttribute('aria-pressed', String(String(estado.ano) === b.dataset.ano)); }
+const racasEl = document.getElementById('racas');
+RACAS.forEach((r) => {
+  const b = document.createElement('button');
+  const s = document.createElement('span'); s.className = 'sw'; s.style.background = r.cor;
+  b.appendChild(s); b.appendChild(document.createTextNode(r.nome));
+  b.setAttribute('aria-pressed', 'true');
+  b.addEventListener('click', () => {
+    if (estado.racas.has(r.id)) estado.racas.delete(r.id); else estado.racas.add(r.id);
+    b.setAttribute('aria-pressed', String(estado.racas.has(r.id)));
+    refazer();
+  });
+  racasEl.appendChild(b);
+});
+document.getElementById('esc').addEventListener('change', (e) => { estado.esc = +e.target.value; refazer(); });
+document.getElementById('replay').addEventListener('click', () => refazer());
+
+/* dados filtrados -> lista de gestações embaralhada */
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+function filtrar(comRaca) {
+  const out = [];
+  for (const [ano, r, e, c, s, n] of D) {
+    if (estado.ano !== 'todos' && ano !== estado.ano) continue;
+    if (estado.esc >= 0 && e !== estado.esc) continue;
+    if (comRaca && !estado.racas.has(r)) continue;
+    out.push([r, c, s, n]);
+  }
+  return out;
+}
+function expandir(linhas) {
+  const lista = [];
+  const rand = rng(7);
+  for (const [r, c, s, n] of linhas) for (let i = 0; i < n; i++) lista.push([r, c, s, 0, 0]);   // valores exatos, sem deslocamento
+  for (let i = lista.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [lista[i], lista[j]] = [lista[j], lista[i]]; }
+  return lista;
+}
+
+/* desenho */
+const fig = document.getElementById('fig'), cv = document.getElementById('cv');
+let g, W, H, geo, lista = [], feitos = 0, anim = null;
+const MAXC = 20, MAXS = Math.max(44, ...D.map((l) => l[4]));   // 20+ consultas no topo (eixo "20+"); semanas até o maior valor
+function preparar() {
+  const dpr = window.devicePixelRatio || 1;
+  W = fig.clientWidth; H = fig.clientHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const m = { l: W < 520 ? 34 : 48, r: 12, t: 30, b: 30 };
+  geo = { m, base: H - m.b, x: (s) => m.l + (s / MAXS) * (W - m.l - m.r), h: (c) => (Math.min(c, MAXC) / MAXC) * (H - m.t - m.b) };
+}
+function fundo() {
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, W, H);
+  const { m, base, x, h } = geo;
+  g.strokeStyle = '#2a2326'; g.lineWidth = 1; g.setLineDash([]);
+  g.fillStyle = '#a89d98'; g.font = '12px "Public Sans", sans-serif';
+  for (const c of [0, 7, 14, 20]) {
+    const y = base - h(c);
+    g.beginPath(); g.moveTo(m.l, y); g.lineTo(W - m.r, y); g.stroke();
+    g.textAlign = 'right'; g.fillText(c === 20 ? '20+' : String(c), m.l - 6, y + 4);
+  }
+  g.textAlign = 'left'; g.fillText(W < 520 ? 'consultas' : 'consultas de pré-natal', 4, 12);
+  const ticks = W < 520 ? [[0, 'concepção'], [37, '37 sem.']] : [[0, 'concepção'], [13, '13 sem.'], [26, '26 sem.'], [37, '37 sem. (a termo)'], [42, '42']];
+  ticks.forEach(([s, t], i) => { g.textAlign = i === 0 ? 'left' : i === ticks.length - 1 ? 'right' : 'center'; g.fillText(t, x(s), H - 9); });
+}
+function referencia() {
+  const { base, x, h } = geo;
+  const x0 = x(0), x1 = x(39);
+  g.globalCompositeOperation = 'source-over';
+  g.setLineDash([6, 6]); g.strokeStyle = 'rgba(239,231,226,.85)'; g.lineWidth = 1.6;
+  g.beginPath(); g.ellipse((x0 + x1) / 2, base, (x1 - x0) / 2, h(7), 0, Math.PI, 2 * Math.PI); g.stroke(); g.setLineDash([]);
+  g.font = '600 13px "Public Sans", sans-serif'; g.textAlign = 'left';
+  const tx = x0 + (x1 - x0) * 0.62, ty = base - h(7) * 0.93 - 8;
+  g.lineJoin = 'round'; g.strokeStyle = '#141113'; g.lineWidth = 5; g.strokeText('mínimo de 7 consultas', tx, ty);
+  g.fillStyle = '#efe7e2'; g.fillText('mínimo de 7 consultas', tx, ty);
+}
+function arco(r, c, s, alpha, jc = 0, js = 0) {
+  const { base, x, h } = geo;
+  const cor = RACAS[r].cor;
+  if (s < 0) return; // sem semanas registradas: não há comprimento para desenhar (entra só nos contadores)
+  if (c < 0) { // sem registro de consultas
+    g.strokeStyle = '#9c9c9c'; g.globalAlpha = .5; g.lineWidth = 1;
+    const xs = x(s); g.beginPath(); g.moveTo(xs - 3, base + 6); g.lineTo(xs + 3, base + 6); g.stroke(); return;
+  }
+  const x0 = x(0), x1 = x(s + js);
+  const baixo = c < 7;
+  g.strokeStyle = cor; g.lineWidth = baixo ? 1.4 : 1; g.globalAlpha = baixo ? alpha.baixo : alpha.alto;
+  g.beginPath(); g.ellipse((x0 + x1) / 2, base, (x1 - x0) / 2, Math.max(1, h(Math.max(0, c + jc))), 0, Math.PI, 2 * Math.PI); g.stroke();
+}
+function contadores(n) {
+  let ab = 0, fal = 0;
+  for (let i = 0; i < n; i++) { const c = lista[i][1]; if (c >= 0 && c < 7) { ab++; fal += 7 - c; } }
+  document.getElementById('c-gest').textContent = fmt(n);
+  document.getElementById('c-abaixo').textContent = fmt(ab);
+  document.getElementById('c-falta').textContent = fmt(fal);
+}
+function alfas(n) { return { alto: Math.max(0.02, Math.min(0.12, 900 / Math.max(1, n))), baixo: Math.max(0.3, Math.min(0.85, 9000 / Math.max(1, n))) }; }
+function refazer() {
+  cancelAnimationFrame(anim);
+  preparar(); fundo();
+  lista = expandir(filtrar(true));
+  feitos = 0;
+  const alpha = alfas(lista.length);
+  g.globalCompositeOperation = 'source-over';
+  if (reduce) {
+    g.globalCompositeOperation = 'source-over';
+    for (const [r, c, s, jc, js] of lista) arco(r, c, s, alpha, jc, js);
+    g.globalAlpha = 1; referencia(); contadores(lista.length); tabela(); return;
+  }
+  const porQuadro = Math.max(60, Math.ceil(lista.length / 240));
+  const passo = () => {
+    g.globalCompositeOperation = 'source-over';
+    const fim = Math.min(lista.length, feitos + porQuadro);
+    for (let i = feitos; i < fim; i++) { const [r, c, s, jc, js] = lista[i]; arco(r, c, s, alpha, jc, js); }
+    feitos = fim; g.globalAlpha = 1;
+    contadores(feitos);
+    if (feitos < lista.length) anim = requestAnimationFrame(passo); else referencia();
+  };
+  anim = requestAnimationFrame(passo);
+  tabela();
+}
+function redesenharSemAnimar() {
+  cancelAnimationFrame(anim); preparar(); fundo();
+  const alpha = alfas(lista.length);
+  g.globalCompositeOperation = 'source-over';
+  for (const [r, c, s, jc, js] of lista) arco(r, c, s, alpha, jc, js);
+  g.globalAlpha = 1; referencia(); contadores(lista.length);
+}
+
+/* tooltip: gestações com N consultas */
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; fig.appendChild(tip);
+cv.addEventListener('pointermove', (ev) => {
+  const b = cv.getBoundingClientRect(), px = ev.clientX - b.left, py = ev.clientY - b.top;
+  const c = Math.round(((geo.base - py) / (geo.base - geo.m.t)) * MAXC);
+  if (c < 0 || c > MAXC || px < geo.m.l) { tip.hidden = true; return; }
+  const cont = new Map(); let tot = 0;
+  for (const [r, cc] of lista) { if (cc === c || (c === MAXC && cc >= MAXC)) { cont.set(r, (cont.get(r) || 0) + 1); tot++; } }
+  const linhas = [(c === MAXC ? '20 ou mais' : c) + (c === 1 ? ' consulta' : ' consultas') + ': ' + fmt(tot) + ' gestações'];
+  RACAS.forEach((r) => { if (cont.get(r.id)) linhas.push(r.nome + ': ' + fmt(cont.get(r.id))); });
+  tip.replaceChildren(...linhas.map((t) => { const d = document.createElement('div'); d.textContent = t; return d; }));
+  tip.hidden = false;
+  const w = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(W - w, px + 14)) + 'px'; tip.style.top = Math.max(0, py - tip.offsetHeight - 10) + 'px';
+});
+cv.addEventListener('pointerleave', () => { tip.hidden = true; });
+
+/* comparação por raça (ignora o filtro de raça, respeita ano e escolaridade) */
+function tabela() {
+  const linhas = filtrar(false);
+  const agg = new Map();
+  for (const [r, c, s, n] of linhas) {
+    if (c < 0) continue;
+    const a = agg.get(r) || { n: 0, ab: 0, soma: 0 }; a.n += n; if (c < 7) a.ab += n; a.soma += c * n; agg.set(r, a);
+  }
+  const rows = document.getElementById('rows'); rows.replaceChildren();
+  const mx = Math.max(...[...agg.values()].map((a) => a.ab / a.n), 0.01);
+  RACAS.filter((r) => r.id <= 4).forEach((r) => {
+    const a = agg.get(r.id); if (!a || a.n === 0) return;
+    const p = 100 * a.ab / a.n;
+    const row = document.createElement('div'); row.className = 'row';
+    const nome = document.createElement('div'); nome.className = 'nome'; nome.textContent = r.nome;
+    const bar = document.createElement('div'); bar.className = 'bar';
+    const i = document.createElement('i'); i.style.width = (100 * (a.ab / a.n) / mx) + '%'; i.style.background = r.cor; bar.appendChild(i);
+    const val = document.createElement('div'); val.className = 'val';
+    const bb = document.createElement('b'); bb.textContent = dec(p) + '%';
+    val.appendChild(bb); val.appendChild(document.createTextNode(' · ' + fmt(a.n) + ' mães' + (a.n < 300 ? ' (poucas)' : '')));
+    row.append(nome, bar, val); rows.appendChild(row);
+  });
+  const anoTxt = estado.ano === 'todos' ? '2016 a 2025 (2025 preliminar)' : estado.ano === 2025 ? '2025 (dados preliminares)' : String(estado.ano);
+  const escTxt = ['até o fundamental', 'ensino médio', 'ensino superior'][estado.esc];
+  document.getElementById('filtro-txt').textContent = 'Mães residentes em Campinas, ' + anoTxt + (escTxt ? ', com ' + escTxt : '') + '. Percentual com menos de 7 consultas entre as que têm o número de consultas registrado.';
+}
+
+refazer();
+let tm; new ResizeObserver(() => { clearTimeout(tm); tm = setTimeout(redesenharSemAnimar, 120); }).observe(fig);
+}
+</script>
+</body>
+</html>
